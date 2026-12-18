@@ -1,0 +1,9 @@
+{
+  "request_id": "REQ-1001",
+  "title": "Publish quarterly service catalogue update",
+  "description": "Refresh the public service catalogue with approved Q3 entries.",
+  "requester": "service-owner@example.com",
+  "data_classification": "public",
+  "estimated_cost_eur": 250,
+  "systems": ["catalogue"]
+}

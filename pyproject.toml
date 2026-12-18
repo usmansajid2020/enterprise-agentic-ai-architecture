@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "enterprise-agentic-ai-architecture"
+version = "0.2.0"
+description = "Reference architecture and runnable multi-agent workflow for enterprise AI on Microsoft Azure / Foundry."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "usmansajid2020" }]
+keywords = ["azure", "microsoft-foundry", "multi-agent", "ai-architecture", "governance"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+azure = [
+    "azure-identity>=1.17",
+    "azure-ai-projects>=1.0",
+]
+dev = ["ruff>=0.6"]
+
+[project.scripts]
+enterprise-agents = "enterprise_agents.cli:main"
+
+[project.urls]
+Repository = "https://github.com/usmansajid2020/enterprise-agentic-ai-architecture"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
