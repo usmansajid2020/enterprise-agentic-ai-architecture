@@ -1,0 +1,10 @@
+{
+  "request_id": "REQ-1003",
+  "title": "Share restricted dataset with external partner",
+  "description": "Send the restricted operational dataset to an external analytics partner.",
+  "requester": "analytics@example.com",
+  "data_classification": "restricted",
+  "estimated_cost_eur": 1000,
+  "external_sharing": true,
+  "systems": ["warehouse"]
+}

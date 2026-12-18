@@ -1,0 +1,11 @@
+{
+  "request_id": "REQ-1002",
+  "title": "Migrate customer correspondence archive",
+  "description": "Move archived customer letters to the new document platform with retention rules applied.",
+  "requester": "operations@example.com",
+  "data_classification": "confidential",
+  "estimated_cost_eur": 8500,
+  "contains_personal_data": true,
+  "lawful_basis": "contract",
+  "systems": ["documents", "crm"]
+}
