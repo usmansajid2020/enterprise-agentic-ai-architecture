@@ -117,6 +117,16 @@ PYTHONPATH=src python -m unittest discover -s tests
 
 Add `--trace trace.jsonl` to any run to inspect the span events.
 
+### Request contract
+
+Request JSON is validated strictly before any agent runs. Unknown fields,
+string-encoded booleans or costs, non-finite costs, and non-string text or
+lawful-basis values are rejected with a named error. This is deliberate: a
+misspelled control field such as `contains_personal_dat` fails fast instead
+of being ignored while the remaining request is assessed as if personal data
+were absent. System names are trimmed and de-duplicated; a blank lawful
+basis is treated as missing.
+
 ## Repository layout
 
 ```text
