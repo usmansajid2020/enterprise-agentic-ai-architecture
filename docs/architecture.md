@@ -54,10 +54,12 @@ sequenceDiagram
 ## Contracts
 
 `ChangeRequest` is the only input shape. Required fields are validated at
-the boundary; unknown data classifications and negative costs are rejected
-before any agent runs. Findings always carry the producing agent, a severity
-and a stable rule reference (`POL-001`, `RISK-002`, …) so audit logs and
-evaluation failures point at exact rules.
+the boundary; unknown fields, unknown data classifications, wrongly typed
+values and negative or non-finite costs are rejected before any agent runs.
+Rejecting unknown fields prevents a misspelled control field from silently
+bypassing the policy checks that depend on it. Findings always carry the
+producing agent, a severity and a stable rule reference (`POL-001`,
+`RISK-002`, …) so audit logs and evaluation failures point at exact rules.
 
 ## Failure behaviour
 
