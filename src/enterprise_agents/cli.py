@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .evaluation import evaluate_cases, load_cases
 from .models import ChangeRequest, Decision
+from .registry import AdapterError, demo_registry
 from .workflow import EnterpriseWorkflow
 
 DEMO_REQUEST = {
@@ -38,6 +39,27 @@ def _run(args: argparse.Namespace) -> int:
     return 0 if result.decision is not Decision.BLOCKED else 2
 
 
+def _agents_list(args: argparse.Namespace) -> int:
+    agents = demo_registry().describe(platform=args.platform, capability=args.capability)
+    print(json.dumps(agents, indent=2))
+    return 0
+
+
+def _agents_health(_args: argparse.Namespace) -> int:
+    report = demo_registry().health()
+    print(json.dumps(report, indent=2))
+    return 0 if all(item["status"] == "ok" for item in report) else 1
+
+
+def _agents_invoke(args: argparse.Namespace) -> int:
+    payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("agent input must be a JSON object")
+    result = demo_registry().invoke(args.agent_id, payload)
+    print(json.dumps(result, indent=2))
+    return 0
+
+
 def _evaluate(args: argparse.Namespace) -> int:
     report = evaluate_cases(load_cases(args.cases))
     print(json.dumps(report.to_dict(), indent=2))
@@ -62,6 +84,24 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--trace", help="write JSONL trace events to this path")
     run.set_defaults(func=_run)
 
+    agents = sub.add_parser("agents", help="inspect and invoke registered agents")
+    agents_sub = agents.add_subparsers(dest="agents_command", required=True)
+
+    agents_list = agents_sub.add_parser("list", help="list registered agents")
+    agents_list.add_argument("--platform", help="only agents on this platform")
+    agents_list.add_argument("--capability", help="only agents with this capability")
+    agents_list.set_defaults(func=_agents_list)
+
+    agents_health = agents_sub.add_parser("health", help="report agent health")
+    agents_health.set_defaults(func=_agents_health)
+
+    agents_invoke = agents_sub.add_parser(
+        "invoke", help="invoke one agent with a JSON object file"
+    )
+    agents_invoke.add_argument("agent_id", help="registered agent id, e.g. risk")
+    agents_invoke.add_argument("input", help="path to a JSON object file")
+    agents_invoke.set_defaults(func=_agents_invoke)
+
     evaluate = sub.add_parser("evaluate", help="run the evaluation dataset")
     evaluate.add_argument("cases", help="path to a JSONL evaluation file")
     evaluate.set_defaults(func=_evaluate)
@@ -71,6 +111,9 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("run needs a request file or --demo")
     try:
         return args.func(args)
+    except AdapterError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
