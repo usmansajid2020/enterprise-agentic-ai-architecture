@@ -98,6 +98,8 @@ enterprise-agents run --demo
 enterprise-agents run examples/requests/needs-approval.json --approve
 enterprise-agents run examples/requests/blocked.json        # exits 2: blocked
 enterprise-agents evaluate evals/cases.jsonl
+enterprise-agents agents list
+enterprise-agents agents invoke risk examples/requests/needs-approval.json
 ```
 
 Without installing:
@@ -117,6 +119,18 @@ PYTHONPATH=src python -m unittest discover -s tests
 
 Add `--trace trace.jsonl` to any run to inspect the span events.
 
+### Agent registry
+
+Every agent sits behind one adapter contract — a validated descriptor
+(`agent_id`, platform, capabilities) plus `invoke` and `health` — so
+orchestration code does not branch on where an agent runs. The five
+workflow agents are registered as local demo agents; list, filter,
+health-check and invoke them from the CLI (`agents list|health|invoke`)
+or via `demo_registry()` in Python. Only the local adapter is
+implemented: descriptors may declare Foundry, Copilot Studio, SAP, HTTP
+or MCP, but those adapters do not exist yet and nothing here makes a
+network call. See [Agent registry and adapters](docs/agent-registry.md).
+
 ### Request contract
 
 Request JSON is validated strictly before any agent runs. Unknown fields,
@@ -135,6 +149,7 @@ src/enterprise_agents/
   agents.py       Intake, risk, compliance, planner, reviewer agents
   policy.py       Deterministic policy gate (the control plane)
   workflow.py     Sequential + concurrent orchestration, human approval
+  registry.py     Agent registry, adapter contract, local demo agents
   tracing.py      OpenTelemetry-shaped structured traces
   evaluation.py   Offline evaluation harness
   foundry.py      Foundry configuration validation + agent definitions
@@ -149,6 +164,8 @@ infra/            Bicep for supporting Azure resources
 ## Documentation
 
 - [Architecture](docs/architecture.md) — components, contracts, data flow
+- [Agent registry and adapters](docs/agent-registry.md) — one contract
+  for agents on any platform; local adapter and demo registry today
 - [Orchestration patterns](docs/orchestration-patterns.md) — sequential,
   concurrent, handoff, group chat, manager-led; when to use each
 - [Governance & security](docs/governance-security.md) — identity, data
@@ -176,7 +193,9 @@ infra/            Bicep for supporting Azure resources
 
 This is a reference implementation. The local agents are deterministic
 stand-ins that keep the contracts, policy gate and tracing honest offline;
-they do not call a model. Production use means swapping each agent for a
+they do not call a model, and the agent registry ships only a local
+adapter — Foundry, Copilot Studio and SAP adapters are integration
+points, not working integrations. Production use means swapping each agent for a
 Foundry-hosted equivalent, connecting identity and telemetry as described
 in the deployment guide, and replacing the sample policy thresholds with
 your organisation's own. Nothing here deploys to Azure by itself, and the
