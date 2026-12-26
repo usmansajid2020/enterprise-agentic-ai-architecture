@@ -100,6 +100,7 @@ enterprise-agents run examples/requests/blocked.json        # exits 2: blocked
 enterprise-agents evaluate evals/cases.jsonl
 enterprise-agents agents list
 enterprise-agents agents invoke risk examples/requests/needs-approval.json
+enterprise-agents orchestrate examples/requests/needs-approval.json --approve
 ```
 
 Without installing:
@@ -131,6 +132,20 @@ implemented: descriptors may declare Foundry, Copilot Studio, SAP, HTTP
 or MCP, but those adapters do not exist yet and nothing here makes a
 network call. See [Agent registry and adapters](docs/agent-registry.md).
 
+### Orchestration core
+
+Pipelines are ordered steps that name a *capability*, not an agent or a
+platform: the orchestrator routes each step to a registered agent,
+hands prior outputs to later steps, and consults a policy gate (allow /
+require human approval / block) before a step runs. All steps are routed
+before any run, so a misconfigured pipeline fails up front. The demo
+pipeline runs intake → risk → compliance → planner → reviewer through
+the registry with the deterministic policy gate before planning:
+`enterprise-agents orchestrate <request.json> [--approve]` (exit 0
+completed, 2 blocked, 3 waiting for approval). Execution is sequential
+and in process with no resume; see
+[Orchestration core](docs/orchestration-core.md).
+
 ### Request contract
 
 Request JSON is validated strictly before any agent runs. Unknown fields,
@@ -150,6 +165,7 @@ src/enterprise_agents/
   policy.py       Deterministic policy gate (the control plane)
   workflow.py     Sequential + concurrent orchestration, human approval
   registry.py     Agent registry, adapter contract, local demo agents
+  orchestration.py Capability routing, handoffs, policy gate, approval
   tracing.py      OpenTelemetry-shaped structured traces
   evaluation.py   Offline evaluation harness
   foundry.py      Foundry configuration validation + agent definitions
@@ -166,6 +182,8 @@ infra/            Bicep for supporting Azure resources
 - [Architecture](docs/architecture.md) — components, contracts, data flow
 - [Agent registry and adapters](docs/agent-registry.md) — one contract
   for agents on any platform; local adapter and demo registry today
+- [Orchestration core](docs/orchestration-core.md) — capability-routed
+  pipelines, handoffs, policy gate and human approval over the registry
 - [Orchestration patterns](docs/orchestration-patterns.md) — sequential,
   concurrent, handoff, group chat, manager-led; when to use each
 - [Governance & security](docs/governance-security.md) — identity, data
