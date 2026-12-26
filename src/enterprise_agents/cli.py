@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .evaluation import evaluate_cases, load_cases
 from .models import ChangeRequest, Decision
+from .orchestration import OrchestrationError, demo_orchestrator, demo_steps
 from .registry import AdapterError, demo_registry
 from .workflow import EnterpriseWorkflow
 
@@ -60,6 +61,24 @@ def _agents_invoke(args: argparse.Namespace) -> int:
     return 0
 
 
+def _orchestrate(args: argparse.Namespace) -> int:
+    payload = (
+        DEMO_REQUEST
+        if args.demo
+        else json.loads(Path(args.request).read_text(encoding="utf-8"))
+    )
+    if not isinstance(payload, dict):
+        raise ValueError("request must be a JSON object")
+    # Validate before any agent runs, same contract as `run`.
+    ChangeRequest.from_dict(payload)
+    approve = (lambda _step, _ctx: True) if args.approve else None
+    result = demo_orchestrator(approve=approve).run(demo_steps(), payload)
+    print(json.dumps(result.to_dict(), indent=2))
+    return {"completed": 0, "failed": 1, "blocked": 2, "pending_approval": 3}[
+        result.status
+    ]
+
+
 def _evaluate(args: argparse.Namespace) -> int:
     report = evaluate_cases(load_cases(args.cases))
     print(json.dumps(report.to_dict(), indent=2))
@@ -102,16 +121,31 @@ def main(argv: list[str] | None = None) -> int:
     agents_invoke.add_argument("input", help="path to a JSON object file")
     agents_invoke.set_defaults(func=_agents_invoke)
 
+    orchestrate = sub.add_parser(
+        "orchestrate",
+        help="run the capability-routed pipeline (registry + policy gate)",
+    )
+    orchestrate.add_argument("request", nargs="?", help="path to a request JSON file")
+    orchestrate.add_argument(
+        "--demo", action="store_true", help="run the built-in demo request"
+    )
+    orchestrate.add_argument(
+        "--approve",
+        action="store_true",
+        help="simulate a human approving when the policy gate asks",
+    )
+    orchestrate.set_defaults(func=_orchestrate)
+
     evaluate = sub.add_parser("evaluate", help="run the evaluation dataset")
     evaluate.add_argument("cases", help="path to a JSONL evaluation file")
     evaluate.set_defaults(func=_evaluate)
 
     args = parser.parse_args(argv)
-    if args.command == "run" and not args.demo and not args.request:
-        parser.error("run needs a request file or --demo")
+    if args.command in ("run", "orchestrate") and not args.demo and not args.request:
+        parser.error(f"{args.command} needs a request file or --demo")
     try:
         return args.func(args)
-    except AdapterError as exc:
+    except (AdapterError, OrchestrationError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     except (OSError, ValueError) as exc:

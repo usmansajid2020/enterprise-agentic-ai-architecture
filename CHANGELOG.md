@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.0
+
+- Add an orchestration core (`orchestration.py`): pipelines of
+  capability-routed steps over the agent registry, with deterministic
+  routing (candidates recorded per step), all steps routed before any
+  run, handoffs via a run context and per-step payload builders, an
+  optional policy gate (allow / require approval / block), human
+  approval callbacks, and JSON-ready run results that record skipped
+  steps instead of dropping them.
+- Express the change-request workflow as a demo pipeline
+  (`demo_steps()` / `demo_orchestrator()`) with the deterministic
+  `PolicyEngine` gating the planner step, and expose it in the CLI:
+  `enterprise-agents orchestrate <request.json> [--approve]`, exiting 0
+  completed, 1 failed, 2 blocked, 3 pending approval.
+- Document the contract and its limits (sequential, in process, no
+  resume; local adapter only) in `docs/orchestration-core.md`.
+
 ## 0.4.0
 
 - Add an agent registry and adapter contract (`registry.py`): validated
