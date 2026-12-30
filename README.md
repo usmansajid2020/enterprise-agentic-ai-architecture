@@ -101,6 +101,7 @@ enterprise-agents evaluate evals/cases.jsonl
 enterprise-agents agents list
 enterprise-agents agents invoke risk examples/requests/needs-approval.json
 enterprise-agents orchestrate examples/requests/needs-approval.json --approve
+enterprise-agents dashboard            # http://127.0.0.1:8765/ (demo data)
 ```
 
 Without installing:
@@ -146,6 +147,18 @@ completed, 2 blocked, 3 waiting for approval). Execution is sequential
 and in process with no resume; see
 [Orchestration core](docs/orchestration-core.md).
 
+### Dashboard
+
+One read-only view over the registry and pipeline runs — agents and
+their health, runs, step traces (routing, handoffs, durations) and
+every step waiting for a human decision, with the gate's reason.
+`enterprise-agents dashboard` serves it locally with demo data (the
+five local agents over a completed, a pending-approval and a blocked
+sample run); `--json` prints the versioned state and `--output FILE`
+writes a standalone HTML page. Approvals are shown, not taken, and
+step outputs and request payloads are never displayed. See
+[Orchestration dashboard](docs/dashboard.md).
+
 ### Request contract
 
 Request JSON is validated strictly before any agent runs. Unknown fields,
@@ -166,6 +179,7 @@ src/enterprise_agents/
   workflow.py     Sequential + concurrent orchestration, human approval
   registry.py     Agent registry, adapter contract, local demo agents
   orchestration.py Capability routing, handoffs, policy gate, approval
+  dashboard.py    Agents/runs/traces/approvals state, HTML page, local server
   tracing.py      OpenTelemetry-shaped structured traces
   evaluation.py   Offline evaluation harness
   foundry.py      Foundry configuration validation + agent definitions
@@ -184,6 +198,8 @@ infra/            Bicep for supporting Azure resources
   for agents on any platform; local adapter and demo registry today
 - [Orchestration core](docs/orchestration-core.md) — capability-routed
   pipelines, handoffs, policy gate and human approval over the registry
+- [Orchestration dashboard](docs/dashboard.md) — agents, runs, traces
+  and pending approvals in one read-only view; demo mode, JSON, HTML
 - [Orchestration patterns](docs/orchestration-patterns.md) — sequential,
   concurrent, handoff, group chat, manager-led; when to use each
 - [Governance & security](docs/governance-security.md) — identity, data

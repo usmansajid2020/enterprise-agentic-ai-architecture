@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.0
+
+- Add an orchestration dashboard (`dashboard.py`): one read-only view
+  over the agent registry and pipeline runs. `build_dashboard_state()`
+  returns versioned JSON (schema 1.0) with agent health, runs, flattened
+  pending approvals with the gate's reason, per-step traces (routing,
+  handoffs, durations) and per-agent activity; step outputs and request
+  payloads are excluded by design. `render_dashboard_html()` produces a
+  standalone page with no external assets and every value escaped.
+- Demo mode runs the five local agents over completed, pending-approval
+  and blocked sample requests, exposed in the CLI as
+  `enterprise-agents dashboard` (local server on 127.0.0.1:8765 with
+  `/`, `/api/state.json` and `/healthz`), `--json` and `--output FILE`.
+  Approvals are shown, not taken; there is no authentication, run store
+  or cost tracking yet. See `docs/dashboard.md` and
+  `examples/dashboard_demo.py`.
+
 ## 0.5.0
 
 - Add an orchestration core (`orchestration.py`): pipelines of
