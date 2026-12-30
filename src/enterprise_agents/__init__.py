@@ -1,5 +1,11 @@
 """Enterprise multi-agent workflow reference implementation."""
 
+from .dashboard import (
+    DashboardRun,
+    build_dashboard_state,
+    demo_dashboard_state,
+    render_dashboard_html,
+)
 from .models import ChangeRequest, Decision, WorkflowResult
 from .orchestration import (
     GateDecision,
@@ -17,6 +23,7 @@ __all__ = [
     "AgentDescriptor",
     "AgentRegistry",
     "ChangeRequest",
+    "DashboardRun",
     "Decision",
     "EnterpriseWorkflow",
     "GateDecision",
@@ -27,9 +34,12 @@ __all__ = [
     "PolicyConfig",
     "PolicyEngine",
     "WorkflowResult",
+    "build_dashboard_state",
+    "demo_dashboard_state",
     "demo_orchestrator",
     "demo_registry",
     "demo_steps",
+    "render_dashboard_html",
 ]
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"

@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from .dashboard import demo_dashboard_state, make_dashboard_server, render_dashboard_html
 from .evaluation import evaluate_cases, load_cases
 from .models import ChangeRequest, Decision
 from .orchestration import OrchestrationError, demo_orchestrator, demo_steps
@@ -79,6 +80,27 @@ def _orchestrate(args: argparse.Namespace) -> int:
     ]
 
 
+def _dashboard(args: argparse.Namespace) -> int:
+    state = demo_dashboard_state()
+    if args.json:
+        print(json.dumps(state, indent=2))
+        return 0
+    if args.output:
+        Path(args.output).write_text(render_dashboard_html(state), encoding="utf-8")
+        print(f"dashboard written to {args.output}", file=sys.stderr)
+        return 0
+    server = make_dashboard_server(host=args.host, port=args.port, state=state)
+    host, port = server.server_address[:2]
+    print(f"dashboard at http://{host}:{port}/ (Ctrl-C to stop)", file=sys.stderr)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
 def _evaluate(args: argparse.Namespace) -> int:
     report = evaluate_cases(load_cases(args.cases))
     print(json.dumps(report.to_dict(), indent=2))
@@ -135,6 +157,20 @@ def main(argv: list[str] | None = None) -> int:
         help="simulate a human approving when the policy gate asks",
     )
     orchestrate.set_defaults(func=_orchestrate)
+
+    dashboard = sub.add_parser(
+        "dashboard",
+        help="serve the orchestration dashboard (demo agents and sample runs)",
+    )
+    dashboard.add_argument("--host", default="127.0.0.1", help="bind address")
+    dashboard.add_argument("--port", type=int, default=8765, help="bind port")
+    dashboard.add_argument(
+        "--json", action="store_true", help="print the dashboard state as JSON and exit"
+    )
+    dashboard.add_argument(
+        "--output", help="write a standalone HTML dashboard to this path and exit"
+    )
+    dashboard.set_defaults(func=_dashboard)
 
     evaluate = sub.add_parser("evaluate", help="run the evaluation dataset")
     evaluate.add_argument("cases", help="path to a JSONL evaluation file")
